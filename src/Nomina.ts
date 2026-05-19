@@ -121,6 +121,31 @@ export class Nomina {
     }
 
     /**
+     * Lista todos los empleados de tipo Vendedor
+     */
+    public listarVendedores(): void {
+        const vendedores = this.empleados.filter((emp) => emp instanceof Vendedor);
+
+        console.log("\n" + "=".repeat(80));
+        console.log("EMPLEADOS VENDEDORES".padEnd(80));
+        console.log("=".repeat(80));
+
+        if (vendedores.length === 0) {
+            console.log("No hay empleados vendedores contratados.");
+        } else {
+            vendedores.forEach((emp) => {
+                if (emp instanceof Vendedor) {
+                    const salario = emp.calcularSalario();
+                    console.log(
+                        `${emp.getNombre().padEnd(30)} Salario Base: $${(emp as Vendedor).getSalarioBase().toLocaleString("es-CO")} | Ventas: $${(emp as Vendedor).getVentasDelMes().toLocaleString("es-CO")} | Neto: $${salario.toLocaleString("es-CO")}`
+                    );
+                }
+            });
+        }
+        console.log("=".repeat(80));
+    }
+
+    /**
      * Obtiene el tipo de empleado como string
      */
     private obtenerTipoEmpleado(empleado: Empleado): string {
@@ -134,5 +159,24 @@ export class Nomina {
             return "Promotor";
         }
         return "Desconocido";
+    }
+
+    /**
+     * Busca un empleado por nombre (ignorando mayúsculas/minúsculas), calcula su salario
+     * e imprime un bloque formateado con el neto a pagar. Si no existe, muestra error.
+     */
+    public buscarSalarioPorNombre(nombreBuscar: string): void {
+        const nombreLower = nombreBuscar.trim().toLowerCase();
+        const empleado = this.empleados.find((emp) => emp.getNombre().toLowerCase() === nombreLower);
+
+        if (!empleado) {
+            console.error(`Empleado "${nombreBuscar}" no encontrado en la nómina.`);
+            return;
+        }
+
+        const salario = empleado.calcularSalario();
+        console.log("\n" + "=".repeat(50));
+        console.log(`${empleado.getNombre().padEnd(30)} Neto a pagar: $${salario.toLocaleString("es-CO", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`);
+        console.log("=".repeat(50) + "\n");
     }
 }
